@@ -26,6 +26,26 @@ button{cursor:pointer}
 .welcome h2{font-size:25px;margin-bottom:5px}
 .welcome p{color:#888;font-size:13px}
 .date{color:#477966;font-size:13px;font-weight:700}
+
+/* CAFE STATUS CONTROLS */
+.cafe-status-panel{background:#fff;border:1px solid #edf0eb;border-radius:16px;padding:20px 22px;margin:0 0 28px;box-shadow:0 5px 22px #244a3d0d}
+.cafe-status-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.cafe-status-heading h3{font-size:17px}
+.cafe-status-heading p{font-size:12px;color:#888;margin-top:3px}
+.cafe-status-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.cafe-status-item{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:15px;background:#f8faf7;border:1px solid #edf0eb;border-radius:12px}
+.cafe-status-copy strong{display:block;font-size:14px}
+.cafe-status-copy span{display:block;color:#888;font-size:11px;margin-top:4px}
+.status-switch{position:relative;display:inline-flex;flex:0 0 auto;width:52px;height:29px}
+.status-switch input{position:absolute;opacity:0;width:1px;height:1px}
+.status-switch-track{position:absolute;inset:0;background:#c9d0ca;border-radius:30px;cursor:pointer;transition:.2s}
+.status-switch-track:before{content:"";position:absolute;width:21px;height:21px;top:4px;right:4px;background:#fff;border-radius:50%;transition:.2s;box-shadow:0 1px 4px #0002}
+.status-switch input:checked + .status-switch-track{background:#477966}
+.status-switch input:checked + .status-switch-track:before{transform:translateX(-23px)}
+.status-switch input:focus-visible + .status-switch-track{outline:3px solid #a4bea7;outline-offset:3px}
+.status-switch input:disabled + .status-switch-track{opacity:.55;cursor:wait}
+.cafe-status-note{font-size:11px;color:#888;margin-top:13px}
+@media(max-width:600px){.cafe-status-panel{padding:16px}.cafe-status-grid{grid-template-columns:1fr}.cafe-status-item{padding:13px}}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-bottom:35px}
 .stat-card{background:white;padding:23px;border-radius:16px;box-shadow:0 5px 22px #244a3d0d;border:1px solid #edf0eb}
 .stat-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:17px}
@@ -148,13 +168,207 @@ button{cursor:pointer}
 .chart-wrap{height:250px}
 .filters input{width:100%}
 }
+/* ===================================
+   SUKARA - RESPONSIVE IMPROVEMENTS
+=================================== */
+
+html {
+    width: 100%;
+    overflow-x: hidden;
+}
+
+body {
+    width: 100%;
+    overflow-x: hidden;
+}
+
+.container {
+    min-width: 0;
+}
+
+.stats,
+.reports-summary,
+.reports-grid,
+.menu-products,
+.cafe-status-grid {
+    min-width: 0;
+}
+
+.stat-card,
+.report-card,
+.report-panel,
+.order-card,
+.menu-card,
+.menu-panel {
+    min-width: 0;
+}
+
+button,
+input,
+select {
+    max-width: 100%;
+}
+
+.order-info,
+.order-footer,
+.order-head,
+.menu-card-top {
+    min-width: 0;
+}
+
+.order-items {
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 480px) {
+
+    .topbar {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 14px;
+    }
+
+    .top-actions {
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .top-actions button {
+        width: 100%;
+        padding: 10px 5px;
+    }
+
+    .container {
+        width: 94%;
+        margin: 20px auto;
+    }
+
+    .welcome {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 9px;
+    }
+
+    .stat-card {
+        padding: 12px;
+    }
+
+    .stat-card h3 {
+        font-size: 18px;
+        overflow-wrap: anywhere;
+    }
+
+    .stat-top {
+        gap: 5px;
+    }
+
+    .stat-top span {
+        font-size: 10px;
+    }
+
+    .stat-icon {
+        flex-shrink: 0;
+    }
+
+    .order-info {
+        grid-template-columns: 1fr;
+        gap: 13px;
+    }
+
+    .order-footer {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .status-control {
+        width: 100%;
+    }
+
+    .status-control select {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .filters {
+        width: 100%;
+    }
+
+    .filters select,
+    .filters input,
+    .filters button {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .menu-toolbar {
+        flex-direction: column;
+    }
+
+    .menu-toolbar select,
+    .menu-toolbar input {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .reports-summary {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 9px;
+    }
+
+    .report-card {
+        padding: 12px;
+    }
+
+    .report-card h3 {
+        font-size: 17px;
+    }
+
+    .section-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .section-header > * {
+        max-width: 100%;
+    }
+
+    .chart-wrap {
+        height: 230px;
+    }
+}
+
+@media (max-width: 350px) {
+
+    .stats,
+    .reports-summary {
+        grid-template-columns: 1fr;
+    }
+
+    .brand h1 {
+        font-size: 16px;
+    }
+
+    .order-card,
+    .menu-panel {
+        padding: 12px;
+    }
+
+    .menu-card-actions button {
+        flex: 1;
+    }
+}
 </style>
 </head>
 
 <body>
 <header class="topbar">
   <div class="brand">
-    <img src="images/logo.png.jpg" alt="Sukara">
+    <img src="logo.png.jpg" alt="Sukara">
     <div><h1>SÜKARA</h1><p>ADMIN DASHBOARD</p></div>
   </div>
   <div class="top-actions">
@@ -170,6 +384,41 @@ button{cursor:pointer}
       <p>تابع أوردرات الكافيه ومبيعاتك ومنيو سُــكَــــره من مكان واحد.</p>
     </div>
     <div class="date" id="currentDate"></div>
+  </section>
+
+  <section class="cafe-status-panel" aria-labelledby="cafeStatusTitle">
+    <div class="cafe-status-heading">
+      <div>
+        <h3 id="cafeStatusTitle"><i class="fa-solid fa-sliders"></i> التحكم في حالة الكافيه</h3>
+        <p>التغييرات دي بتظهر للعملاء على الموقع.</p>
+      </div>
+      <span class="status status-preparing" id="cafeSettingsState">جاري تحميل الحالة...</span>
+    </div>
+
+    <div class="cafe-status-grid">
+      <div class="cafe-status-item">
+        <div class="cafe-status-copy">
+          <strong>الكافيه مفتوح</strong>
+          <span id="cafeOpenDescription">السماح للعملاء بمعرفة إن الكافيه مفتوح</span>
+        </div>
+        <label class="status-switch" aria-label="حالة فتح الكافيه">
+          <input type="checkbox" id="cafeOpenToggle" disabled>
+          <span class="status-switch-track"></span>
+        </label>
+      </div>
+
+      <div class="cafe-status-item">
+        <div class="cafe-status-copy">
+          <strong>استقبال الأوردرات</strong>
+          <span id="ordersEnabledDescription">السماح للعملاء بإرسال طلبات جديدة</span>
+        </div>
+        <label class="status-switch" aria-label="استقبال الأوردرات">
+          <input type="checkbox" id="ordersEnabledToggle" disabled>
+          <span class="status-switch-track"></span>
+        </label>
+      </div>
+    </div>
+    <p class="cafe-status-note">لو الكافيه مقفول، رسالة إغلاق الكافيه هتكون لها الأولوية حتى لو استقبال الأوردرات مفعّل.</p>
   </section>
 
   <section class="stats">
@@ -435,6 +684,106 @@ async function checkAuth() {
 }
 
 // =============================
+// CAFE STATUS SETTINGS
+// =============================
+let cafeSettings = {
+  is_open: true,
+  orders_enabled: true
+};
+
+function renderCafeSettingsState(message, variant="completed") {
+  const badge = $("cafeSettingsState");
+  badge.textContent = message;
+  badge.className = "status status-" + variant;
+}
+
+function updateCafeStatusDescriptions() {
+  $("cafeOpenDescription").textContent = cafeSettings.is_open
+    ? "الكافيه ظاهر للعملاء على إنه مفتوح"
+    : "العملاء هيشوفوا رسالة إن الكافيه مغلق";
+
+  $("ordersEnabledDescription").textContent = cafeSettings.orders_enabled
+    ? "العملاء يقدروا يبعتوا أوردرات جديدة"
+    : "العملاء هيشوفوا إن استقبال الأوردرات متوقف مؤقتًا";
+}
+
+async function loadCafeSettings() {
+  const openToggle = $("cafeOpenToggle");
+  const ordersToggle = $("ordersEnabledToggle");
+
+  openToggle.disabled = true;
+  ordersToggle.disabled = true;
+  renderCafeSettingsState("جاري تحميل الحالة...", "preparing");
+
+  try {
+    const {data, error} = await supabaseClient
+      .from("cafe_settings")
+      .select("is_open, orders_enabled")
+      .eq("id", 1)
+      .single();
+
+    if (error) throw error;
+
+    cafeSettings = {
+      is_open: Boolean(data.is_open),
+      orders_enabled: Boolean(data.orders_enabled)
+    };
+
+    openToggle.checked = cafeSettings.is_open;
+    ordersToggle.checked = cafeSettings.orders_enabled;
+
+    openToggle.disabled = false;
+    ordersToggle.disabled = false;
+
+    updateCafeStatusDescriptions();
+    renderCafeSettingsState("تم تحميل الحالة", "completed");
+  } catch(error) {
+    console.error("Cafe Settings Load Error:", error);
+    renderCafeSettingsState("تعذر تحميل الحالة", "cancelled");
+    showToast("تعذر تحميل إعدادات حالة الكافيه. راجع جدول cafe_settings وصلاحياته.");
+  }
+}
+
+async function saveCafeSetting(field, value, toggle) {
+  const previousValue = cafeSettings[field];
+  toggle.disabled = true;
+  cafeSettings[field] = value;
+  updateCafeStatusDescriptions();
+  renderCafeSettingsState("جاري حفظ التغيير...", "preparing");
+
+  try {
+    const {error} = await supabaseClient
+      .from("cafe_settings")
+      .update({[field]: value, updated_at: new Date().toISOString()})
+      .eq("id", 1);
+
+    if (error) throw error;
+
+    renderCafeSettingsState("تم حفظ التغيير", "completed");
+    showToast(field === "is_open"
+      ? (value ? "تم فتح الكافيه" : "تم إغلاق الكافيه")
+      : (value ? "تم تفعيل استقبال الأوردرات" : "تم إيقاف استقبال الأوردرات"));
+  } catch(error) {
+    console.error("Cafe Settings Save Error:", error);
+    cafeSettings[field] = previousValue;
+    toggle.checked = previousValue;
+    updateCafeStatusDescriptions();
+    renderCafeSettingsState("فشل حفظ التغيير", "cancelled");
+    showToast("تعذر حفظ التغيير. تأكد من تسجيل الدخول وسياسة التحديث في Supabase.");
+  } finally {
+    toggle.disabled = false;
+  }
+}
+
+$("cafeOpenToggle").addEventListener("change", event => {
+  saveCafeSetting("is_open", event.target.checked, event.target);
+});
+
+$("ordersEnabledToggle").addEventListener("change", event => {
+  saveCafeSetting("orders_enabled", event.target.checked, event.target);
+});
+
+// =============================
 // ORDERS
 // =============================
 function updateStats(orders) {
@@ -484,7 +833,11 @@ function renderOrder(order) {
   const status = statusNames[order.status] || "غير معروف";
   const fulfillment = order.fulfillment_type==="delivery" ? "Delivery" : "In Place";
   const area = order.fulfillment_type==="delivery"
-    ? escapeHTML(order.delivery_area || "غير محدد") : "—";
+    ? escapeHTML(order.delivery_area || "غير محدد")
+    : "—";
+  const tableNumber = order.fulfillment_type==="in_place"
+    ? escapeHTML(order.table_number || "غير محدد")
+    : "—";
 
   return `
   <article class="order-card">
@@ -500,6 +853,7 @@ function renderOrder(order) {
       <div class="info-item">رقم التليفون<strong dir="ltr">${escapeHTML(order.customer_phone)}</strong></div>
       <div class="info-item">نوع الطلب<strong>${fulfillment}</strong></div>
       <div class="info-item">منطقة التوصيل<strong>${area}</strong></div>
+      <div class="info-item">رقم الترابيزة<strong>${tableNumber}</strong></div>
     </div>
     <div class="items-title">تفاصيل الأوردر</div>
     <div class="order-items">${renderItems(order.items)}</div>
@@ -1158,7 +1512,7 @@ async function initDashboard() {
   const authenticated = await checkAuth();
   if (!authenticated) return;
 
-  await Promise.all([loadOrders(),loadMenu()]);
+  await Promise.all([loadOrders(),loadMenu(),loadCafeSettings()]);
   subscribeToOrders();
   subscribeToMenu();
 }
