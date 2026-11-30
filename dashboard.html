@@ -656,6 +656,120 @@ function getMonthName(monthValue) {
   });
 }
 
+
+// =====================================
+// ADMIN DEVICE SESSION SYSTEM
+// =====================================
+
+const DEVICE_SESSION_KEY = "sukara_admin_device_session";
+const HEARTBEAT_INTERVAL = 30000;
+
+let adminHeartbeatTimer = null;
+let adminSessionBlocked = false;
+
+function getDeviceSessionId() {
+  let sessionId = localStorage.getItem(DEVICE_SESSION_KEY);
+
+  if (!sessionId) {
+    sessionId = crypto.randomUUID();
+    localStorage.setItem(DEVICE_SESSION_KEY, sessionId);
+  }
+
+  return sessionId;
+}
+
+async function claimAdminSession() {
+  const { data, error } = await supabaseClient.rpc(
+    "claim_admin_session",
+    {
+      p_session_id: getDeviceSessionId()
+    }
+  );
+
+  if (error) {
+    console.error("Claim Admin Session Error:", error);
+    throw error;
+  }
+
+  return data === true;
+}
+
+async function releaseAdminSession() {
+  const { data, error } = await supabaseClient.rpc(
+    "release_admin_session",
+    {
+      p_session_id: getDeviceSessionId()
+    }
+  );
+
+  if (error) {
+    console.error("Release Admin Session Error:", error);
+    throw error;
+  }
+
+  return data === true;
+}
+
+function stopAdminHeartbeat() {
+  if (adminHeartbeatTimer) {
+    clearInterval(adminHeartbeatTimer);
+    adminHeartbeatTimer = null;
+  }
+}
+
+async function blockAdminSession() {
+  if (adminSessionBlocked) return;
+
+  adminSessionBlocked = true;
+  stopAdminHeartbeat();
+
+  alert("تم إيقاف هذه الجلسة لأنها لم تعد مسجلة ضمن الأجهزة المسموح بها.");
+
+  await supabaseClient.auth.signOut({ scope: "local" });
+
+  window.location.replace("admin.html");
+}
+
+async function checkAdminHeartbeat() {
+  if (adminSessionBlocked) return;
+
+  try {
+    const { data, error } = await supabaseClient.rpc(
+      "heartbeat_admin_session",
+      {
+        p_session_id: getDeviceSessionId()
+      }
+    );
+
+    if (error) {
+      console.error("Admin Heartbeat Error:", error);
+      return;
+    }
+
+    if (data === true) return;
+
+    // الجلسة لم تعد موجودة، نحاول حجزها مرة أخرى
+    const allowed = await claimAdminSession();
+
+    if (!allowed) {
+      await blockAdminSession();
+    }
+
+  } catch (error) {
+    // فشل الاتصال المؤقت لا يعني أن الجلسة انتهت
+    console.error("Heartbeat Connection Error:", error);
+  }
+}
+
+function startAdminHeartbeat() {
+  stopAdminHeartbeat();
+
+  adminHeartbeatTimer = setInterval(
+    checkAdminHeartbeat,
+    HEARTBEAT_INTERVAL
+  );
+}
+
 // AUTH
 async function checkAuth() {
   const {data:{session},error} = await supabaseClient.auth.getSession();
@@ -680,8 +794,28 @@ async function checkAuth() {
     return false;
   }
 
+  // التحقق من أن هذا الجهاز ضمن الجهازين المسموح بهما
+  try {
+    const allowed = await claimAdminSession();
+
+    if (!allowed) {
+      alert("وصلت للحد الأقصى. لوحة التحكم مسموح بها على جهازين فقط.");
+      await supabaseClient.auth.signOut({ scope: "local" });
+      window.location.replace("admin.html");
+      return false;
+    }
+
+  } catch (error) {
+    alert("تعذر التحقق من جلسة الجهاز. تأكد من اتصال الإنترنت وحاول مرة أخرى.");
+    window.location.replace("admin.html");
+    return false;
+  }
+
+  startAdminHeartbeat();
+
   return true;
 }
+
 
 // =============================
 // CAFE STATUS SETTINGS
@@ -1487,19 +1621,39 @@ $("refreshBtn").addEventListener("click",async()=>{
   showToast("تم تحديث البيانات");
 });
 
-$("logoutBtn").addEventListener("click",async()=>{
+
+$("logoutBtn").addEventListener("click", async () => {
   if (!confirm("هل أنت متأكد إنك عايز تسجل الخروج؟")) return;
 
-  const {error} = await supabaseClient.auth.signOut();
+  const button = $("logoutBtn");
+  button.disabled = true;
 
-  if (error) {
-    alert("حصلت مشكلة أثناء تسجيل الخروج.");
-    console.error(error);
-    return;
+  try {
+    // إيقاف المتابعة
+    stopAdminHeartbeat();
+
+    // تحرير جلسة الجهاز
+    try {
+      await releaseAdminSession();
+    } catch (releaseError) {
+      console.error("Session Release Error:", releaseError);
+    }
+
+    // تسجيل الخروج
+    const { error } = await supabaseClient.auth.signOut();
+
+    if (error) throw error;
+
+    window.location.replace("admin.html");
+
+  } catch (error) {
+    console.error("Logout Error:", error);
+    alert("حصلت مشكلة أثناء تسجيل الخروج. حاول مرة أخرى.");
+    button.disabled = false;
+    startAdminHeartbeat();
   }
-
-  window.location.replace("admin.html");
 });
+
 
 $("currentDate").textContent = new Date().toLocaleDateString("ar-EG",{
   weekday:"long",year:"numeric",month:"long",day:"numeric"
