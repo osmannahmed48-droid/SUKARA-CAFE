@@ -263,6 +263,335 @@ body.modal-open{overflow:hidden}
   .detail-box{padding:10px}
   .detail-box strong{font-size:12px}
 }
+
+/* =====================================
+   SUKARA CASHIER - MOBILE EXPERIENCE
+===================================== */
+
+@media(max-width:700px){
+
+  body{
+    overflow-x:hidden;
+  }
+
+  /* Header */
+  .top{
+    padding:13px 4%;
+    gap:12px;
+  }
+
+  .brand{
+    gap:9px;
+  }
+
+  .brand img{
+    width:42px;
+    height:42px;
+  }
+
+  .brand h1{
+    font-size:19px;
+  }
+
+  .actions{
+    width:100%;
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:8px;
+  }
+
+  .actions .btn{
+    width:100%;
+    padding:10px 5px;
+    font-size:12px;
+  }
+
+  /* Main layout */
+  .wrap{
+    width:92%;
+    margin:18px auto;
+  }
+
+  .toolbar{
+    align-items:flex-start;
+    flex-direction:column;
+    gap:5px;
+  }
+
+  .toolbar h2{
+    font-size:20px;
+  }
+
+  #lastUpdate{
+    font-size:11px;
+  }
+
+  /* Tabs */
+  .tabs{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:8px;
+    margin-bottom:15px;
+  }
+
+  .tab{
+    min-height:48px;
+    padding:9px 5px;
+    border-radius:11px;
+    font-size:12px;
+    gap:6px;
+  }
+
+  .count{
+    min-width:23px;
+    height:23px;
+    font-size:11px;
+  }
+
+  /* Search */
+  .search-wrap{
+    margin-bottom:18px;
+  }
+
+  .search-wrap input{
+    height:48px;
+    font-size:12px;
+    padding-right:40px;
+    padding-left:38px;
+  }
+
+  .search-icon{
+    right:12px;
+  }
+
+  /* Section title */
+  .section-title{
+    margin-bottom:12px;
+  }
+
+  .section-title h3{
+    font-size:16px;
+  }
+
+  /* Order cards */
+  .orders{
+    gap:12px;
+  }
+
+  .card{
+    padding:13px;
+    border-radius:14px;
+  }
+
+  .head{
+    align-items:flex-start;
+    gap:8px;
+  }
+
+  .order-id{
+    font-size:14px;
+  }
+
+  .date{
+    font-size:10px;
+    margin-top:3px;
+  }
+
+  .pill{
+    padding:5px 9px;
+    font-size:10px;
+    white-space:nowrap;
+  }
+
+  /* Customer information */
+  .info{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:13px 9px;
+    padding:14px 0;
+  }
+
+  .info span{
+    font-size:11px;
+  }
+
+  .info strong{
+    font-size:12px;
+    line-height:1.7;
+  }
+
+  /* Items */
+  .items{
+    padding:11px;
+    gap:10px;
+    margin-top:10px;
+  }
+
+  .item{
+    align-items:flex-start;
+    font-size:11px;
+    gap:8px;
+  }
+
+  .item strong{
+    white-space:nowrap;
+    font-size:11px;
+  }
+
+  /* Card footer */
+  .foot{
+    flex-direction:column;
+    align-items:stretch;
+    gap:12px;
+  }
+
+  .total{
+    font-size:16px;
+    padding:5px 0;
+  }
+
+  .status{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:8px;
+  }
+
+  .status .btn{
+    width:100%;
+    min-height:43px;
+    padding:8px 5px;
+    font-size:11px;
+  }
+
+  .status label{
+    display:none;
+  }
+
+  .status select{
+    grid-column:1/-1;
+    width:100%;
+    height:44px;
+    font-size:12px;
+    padding:8px 10px;
+  }
+
+  /* Empty state */
+  .empty{
+    padding:35px 15px;
+    font-size:13px;
+  }
+
+  /* Login */
+  .loginbox{
+    padding:23px 19px;
+  }
+
+  .pin{
+    font-size:25px;
+  }
+
+  /* Details modal */
+  .modal{
+    padding:8px;
+    align-items:center;
+  }
+
+  .modal-box{
+    width:100%;
+    max-height:92dvh;
+    border-radius:16px;
+  }
+
+  .modal-head{
+    padding:14px 16px;
+  }
+
+  .modal-head h3{
+    font-size:15px;
+  }
+
+  .modal-content{
+    padding:13px;
+  }
+
+  .detail-grid{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:8px;
+  }
+
+  .detail-box{
+    padding:10px;
+    min-width:0;
+  }
+
+  .detail-box span{
+    font-size:10px;
+  }
+
+  .detail-box strong{
+    font-size:12px;
+    line-height:1.7;
+  }
+
+  .modal-section-title{
+    font-size:14px;
+    margin:17px 0 9px;
+  }
+
+  .detail-item{
+    padding:11px 9px;
+    font-size:12px;
+  }
+
+  .detail-total{
+    padding:13px;
+    font-size:14px;
+  }
+
+  .modal-actions{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:8px;
+  }
+
+  .modal-actions .btn{
+    min-height:43px;
+    font-size:11px;
+    padding:8px 5px;
+  }
+
+  /* Notification */
+  #notice{
+    left:10px;
+    right:10px;
+    bottom:12px;
+    text-align:center;
+    font-size:12px;
+  }
+}
+
+/* Very small phones */
+@media(max-width:380px){
+
+  .wrap{
+    width:94%;
+  }
+
+  .card{
+    padding:11px;
+  }
+
+  .info{
+    gap:11px 7px;
+  }
+
+  .tab{
+    font-size:11px;
+  }
+
+  .status .btn{
+    font-size:10px;
+  }
+}
+
 </style>
 </head>
 
@@ -504,9 +833,19 @@ function updateSearchButton(){
 }
 
 /* Order card */
+function isDeliveryOrder(o){
+  return String(o.fulfillment_type || "").toLowerCase() === "delivery";
+}
+
+function tableNumber(o){
+  return o.table_number ?? o.table_no ?? o.table ?? "";
+}
+
+/* Order card */
 function orderCard(o){
   const items = Array.isArray(o.items) ? o.items : [];
-  const delivery = o.fulfillment_type === "delivery";
+  const delivery = isDeliveryOrder(o);
+  const table = tableNumber(o);
 
   return `
   <article class="card">
@@ -522,7 +861,10 @@ function orderCard(o){
       <div><span>اسم العميل</span><strong>${esc(o.customer_name)}</strong></div>
       <div><span>رقم التليفون</span><strong dir="ltr">${esc(o.customer_phone)}</strong></div>
       <div><span>نوع الطلب</span><strong>${delivery?"Delivery":"In Place"}</strong></div>
-      <div><span>العنوان</span><strong>${delivery?esc(o.delivery_area || "غير محدد"):"—"}</strong></div>
+      <div>
+        <span>${delivery?"منطقة التوصيل":"رقم الترابيزة"}</span>
+        <strong>${delivery?esc(o.delivery_area || "غير محدد"):esc(table || "غير مسجل")}</strong>
+      </div>
     </div>
 
     <div class="items">
@@ -721,7 +1063,8 @@ $("orders").addEventListener("change",async e=>{
 /* Details modal */
 function openDetails(o){
   const items = Array.isArray(o.items) ? o.items : [];
-  const delivery = o.fulfillment_type === "delivery";
+  const delivery = isDeliveryOrder(o);
+  const table = tableNumber(o);
 
   $("modalTitle").textContent = `تفاصيل الأوردر #${orderNumber(o.id)}`;
 
@@ -762,11 +1105,10 @@ function openDetails(o){
         <span>تاريخ الطلب</span>
         <strong>${esc(orderDate(o.created_at))}</strong>
       </div>
-      ${delivery?`
-        <div class="detail-box" style="grid-column:1/-1">
-          <span>منطقة التوصيل</span>
-          <strong>${esc(o.delivery_area || "غير محدد")}</strong>
-        </div>`:""}
+      <div class="detail-box" style="grid-column:1/-1">
+        <span>${delivery?"منطقة التوصيل":"رقم الترابيزة"}</span>
+        <strong>${delivery?esc(o.delivery_area || "غير محدد"):esc(table || "غير مسجل")}</strong>
+      </div>
     </div>
 
     <div class="modal-section-title">تفاصيل الأصناف</div>
@@ -825,7 +1167,8 @@ function printOrder(o){
     </tr>
   `).join("");
 
-  const delivery = o.fulfillment_type === "delivery";
+  const delivery = isDeliveryOrder(o);
+  const table = tableNumber(o);
 
   w.document.write(`
 <!doctype html>
@@ -928,11 +1271,10 @@ td{
       <span>نوع الطلب</span>
       <strong>${delivery?"Delivery":"In Place"}</strong>
     </div>
-    ${delivery?`
-      <div class="meta-row">
-        <span>منطقة التوصيل</span>
-        <strong>${esc(o.delivery_area || "غير محدد")}</strong>
-      </div>`:""}
+    <div class="meta-row">
+      <span>${delivery?"منطقة التوصيل":"رقم الترابيزة"}</span>
+      <strong>${delivery?esc(o.delivery_area || "غير محدد"):esc(table || "غير مسجل")}</strong>
+    </div>
   </div>
 
   <table>
