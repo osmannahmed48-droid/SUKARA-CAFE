@@ -111,6 +111,7 @@
       font-size: 13px;
       color: #b43d3d;
       min-height: 22px;
+      line-height: 1.8;
     }
 
     .footer {
@@ -177,24 +178,93 @@
     const loginBtn = document.getElementById("loginBtn");
     const message = document.getElementById("message");
 
-    // التحقق من وجود جلسة تسجيل دخول سابقة
-    async function checkSession() {
-      const { data: { session }, error } =
-        await supabaseClient.auth.getSession();
+    // =====================================
+    // ADMIN DEVICE SESSION
+    // =====================================
 
-      if (error) {
-        console.error("Session Error:", error);
-        return;
+    const DEVICE_SESSION_KEY = "sukara_admin_device_session";
+
+    function getDeviceSessionId() {
+      let sessionId = localStorage.getItem(DEVICE_SESSION_KEY);
+
+      if (!sessionId) {
+        sessionId = crypto.randomUUID();
+        localStorage.setItem(DEVICE_SESSION_KEY, sessionId);
       }
 
-      if (session) {
+      return sessionId;
+    }
+
+    // حجز جلسة لهذا الجهاز
+    async function claimAdminSession() {
+      const sessionId = getDeviceSessionId();
+
+      const { data, error } = await supabaseClient.rpc(
+        "claim_admin_session",
+        {
+          p_session_id: sessionId
+        }
+      );
+
+      if (error) {
+        console.error("Claim Session Error:", error);
+        throw new Error("تعذر التحقق من عدد الأجهزة المسموح بها. حاول مرة أخرى.");
+      }
+
+      return data === true;
+    }
+
+    // =====================================
+    // CHECK EXISTING LOGIN
+    // =====================================
+
+    async function checkSession() {
+      try {
+        const { data, error } =
+          await supabaseClient.auth.getSession();
+
+        if (error) throw error;
+
+        if (!data.session) return;
+
+        loginBtn.disabled = true;
+        loginBtn.textContent = "جاري التحقق من الجهاز...";
+        message.textContent = "";
+
+        const allowed = await claimAdminSession();
+
+        if (!allowed) {
+          await supabaseClient.auth.signOut({ scope: "local" });
+
+          message.style.color = "#b43d3d";
+          message.textContent =
+            "وصلت للحد الأقصى: مسموح بتشغيل لوحة التحكم على جهازين فقط.";
+
+          loginBtn.disabled = false;
+          loginBtn.textContent = "تسجيل الدخول";
+          return;
+        }
+
         window.location.replace("dashboard.html");
+
+      } catch (error) {
+        console.error("Session Check Error:", error);
+
+        message.style.color = "#b43d3d";
+        message.textContent =
+          error.message || "حصلت مشكلة أثناء التحقق من الجلسة.";
+
+        loginBtn.disabled = false;
+        loginBtn.textContent = "تسجيل الدخول";
       }
     }
 
     checkSession();
 
-    // تسجيل الدخول
+    // =====================================
+    // LOGIN
+    // =====================================
+
     loginForm.addEventListener("submit", async (e) => {
       e.preventDefault();
 
@@ -206,13 +276,29 @@
       message.textContent = "";
 
       try {
-        const { data, error } =
+        const { error } =
           await supabaseClient.auth.signInWithPassword({
             email,
             password
           });
 
         if (error) throw error;
+
+        loginBtn.textContent = "جاري التحقق من الجهاز...";
+
+        const allowed = await claimAdminSession();
+
+        if (!allowed) {
+          await supabaseClient.auth.signOut({ scope: "local" });
+
+          message.style.color = "#b43d3d";
+          message.textContent =
+            "لا يمكن الدخول. لوحة التحكم مفتوحة بالفعل على جهازين.";
+
+          loginBtn.disabled = false;
+          loginBtn.textContent = "تسجيل الدخول";
+          return;
+        }
 
         message.style.color = "#477966";
         message.textContent = "تم تسجيل الدخول بنجاح!";
@@ -226,7 +312,9 @@
 
         message.style.color = "#b43d3d";
         message.textContent =
-          "البريد الإلكتروني أو كلمة المرور غير صحيحة.";
+          error.message === "Invalid login credentials"
+            ? "البريد الإلكتروني أو كلمة المرور غير صحيحة."
+            : (error.message || "حصلت مشكلة أثناء تسجيل الدخول.");
 
         loginBtn.disabled = false;
         loginBtn.textContent = "تسجيل الدخول";
