@@ -1287,3 +1287,338 @@ document.addEventListener("visibilitychange", () => {
 
 renderCart();
 loadMenuFromSupabase();
+
+// ===================================
+// SUKARA - CUSTOMER ORDER TRACKING
+// ===================================
+
+(() => {
+  const overlay = document.getElementById("trackOrderOverlay");
+  const modal = document.getElementById("trackOrderModal");
+  const openBtn = document.getElementById("openTrackOrder");
+  const closeBtn = document.getElementById("closeTrackOrder");
+  const searchBtn = document.getElementById("searchCustomerOrders");
+  const nameInput = document.getElementById("trackCustomerName");
+  const phoneInput = document.getElementById("trackCustomerPhone");
+  const results = document.getElementById("trackOrderResults");
+
+  if (!overlay || !modal || !openBtn || !closeBtn ||
+      !searchBtn || !nameInput || !phoneInput || !results) {
+    console.warn("Customer tracking elements were not found.");
+    return;
+  }
+
+  const LOOKUP_URL =
+    `${SUPABASE_URL}/functions/v1/customer-order-lookup`;
+
+  // فتح نافذة المتابعة
+  function openTrackingModal() {
+    overlay.classList.add("is-open");
+    modal.classList.add("is-open");
+    modal.setAttribute("aria-hidden", "false");
+    document.body.classList.add("tracking-modal-open");
+    nameInput.focus();
+  }
+
+  // إغلاق نافذة المتابعة
+  function closeTrackingModal() {
+    overlay.classList.remove("is-open");
+    modal.classList.remove("is-open");
+    modal.setAttribute("aria-hidden", "true");
+    document.body.classList.remove("tracking-modal-open");
+  }
+
+  openBtn.addEventListener("click", openTrackingModal);
+  closeBtn.addEventListener("click", closeTrackingModal);
+  overlay.addEventListener("click", closeTrackingModal);
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && modal.classList.contains("is-open")) {
+      closeTrackingModal();
+    }
+  });
+
+  // إنشاء عنصر نصي آمن
+  function createTextElement(tag, className, text) {
+    const element = document.createElement(tag);
+    if (className) element.className = className;
+    element.textContent = text ?? "";
+    return element;
+  }
+
+  // عرض حالة الطلب
+  function getStatusInfo(status) {
+    const statuses = {
+      new: {
+        label: "جديد",
+        step: 1
+      },
+      preparing: {
+        label: "قيد التحضير",
+        step: 2
+      },
+      completed: {
+        label: "مكتمل",
+        step: 3
+      },
+      cancelled: {
+        label: "ملغي",
+        step: 0
+      }
+    };
+
+    return statuses[status] || {
+      label: "غير معروف",
+      step: 0
+    };
+  }
+
+  // شريط تقدم الطلب
+  function createProgress(status) {
+    const info = getStatusInfo(status);
+    const wrapper = document.createElement("div");
+    wrapper.className = "tracking-progress";
+
+    if (status === "cancelled") {
+      wrapper.appendChild(
+        createTextElement("div", "tracking-cancelled", "تم إلغاء الطلب")
+      );
+      return wrapper;
+    }
+
+    const bar = document.createElement("div");
+    bar.className = "tracking-progress-bar";
+
+    const fill = document.createElement("div");
+    fill.className = "tracking-progress-fill";
+    fill.style.width = `${(info.step / 3) * 100}%`;
+
+    bar.appendChild(fill);
+    wrapper.appendChild(bar);
+
+    const steps = document.createElement("div");
+    steps.className = "tracking-steps";
+
+    const labels = ["جديد", "قيد التحضير", "مكتمل"];
+
+    labels.forEach((label, index) => {
+      const step = document.createElement("span");
+      step.textContent = label;
+
+      if (index + 1 <= info.step) {
+        step.classList.add("active");
+      }
+
+      steps.appendChild(step);
+    });
+
+    wrapper.appendChild(steps);
+    return wrapper;
+  }
+
+  // عرض الأصناف
+  function createItemsList(items) {
+    const list = document.createElement("div");
+    list.className = "tracking-items";
+
+    let parsedItems = items;
+
+    if (typeof parsedItems === "string") {
+      try {
+        parsedItems = JSON.parse(parsedItems);
+      } catch {
+        parsedItems = [];
+      }
+    }
+
+    if (!Array.isArray(parsedItems)) {
+      parsedItems = [];
+    }
+
+    parsedItems.forEach((item) => {
+      const row = document.createElement("div");
+      row.className = "tracking-item";
+
+      const name =
+        item.name ||
+        item.title ||
+        item.product_name ||
+        item.productName ||
+        "صنف";
+
+      const quantity =
+        item.quantity ??
+        item.qty ??
+        item.count ??
+        1;
+
+      row.appendChild(
+        createTextElement("span", "tracking-item-name", name)
+      );
+
+      row.appendChild(
+        createTextElement("span", "tracking-item-quantity", `× ${quantity}`)
+      );
+
+      list.appendChild(row);
+    });
+
+    if (!parsedItems.length) {
+      list.appendChild(
+        createTextElement("p", "tracking-empty-items", "تفاصيل الأصناف غير متاحة")
+      );
+    }
+
+    return list;
+  }
+
+  // عرض الطلب الواحد
+  function createOrderCard(order) {
+    const card = document.createElement("article");
+    card.className = "tracking-order-card";
+
+    const heading = document.createElement("div");
+    heading.className = "tracking-order-heading";
+
+    const shortId = order.order_id
+      ? String(order.order_id).slice(0, 8).toUpperCase()
+      : "------";
+
+    heading.appendChild(
+      createTextElement("strong", "tracking-order-number", `طلب #${shortId}`)
+    );
+
+    const info = getStatusInfo(order.status);
+
+    heading.appendChild(
+      createTextElement("span", "tracking-status", info.label)
+    );
+
+    card.appendChild(heading);
+
+    if (order.created_at) {
+      const date = new Date(order.created_at);
+
+      if (!Number.isNaN(date.getTime())) {
+        card.appendChild(
+          createTextElement(
+            "p",
+            "tracking-date",
+            date.toLocaleString("ar-EG")
+          )
+        );
+      }
+    }
+
+    card.appendChild(createProgress(order.status));
+
+    card.appendChild(
+      createTextElement("h4", "tracking-items-title", "الأصناف")
+    );
+
+    card.appendChild(createItemsList(order.items));
+
+    const fulfillment =
+      order.fulfillment_type === "delivery"
+        ? "توصيل"
+        : order.fulfillment_type === "in_place"
+          ? "داخل الكافيه"
+          : "";
+
+    if (fulfillment) {
+      card.appendChild(
+        createTextElement("p", "tracking-fulfillment", fulfillment)
+      );
+    }
+
+    card.appendChild(
+      createTextElement(
+        "div",
+        "tracking-total",
+        `الإجمالي: ${Number(order.total || 0).toLocaleString("ar-EG")} جنيه`
+      )
+    );
+
+    return card;
+  }
+
+  // البحث عن الطلبات
+  searchBtn.addEventListener("click", async () => {
+    const name = nameInput.value.trim();
+    const phone = phoneInput.value.trim();
+
+    results.replaceChildren();
+
+    if (name.length < 2) {
+      results.appendChild(
+        createTextElement("p", "tracking-message error", "اكتب اسمك بشكل صحيح.")
+      );
+      nameInput.focus();
+      return;
+    }
+
+    if (phone.length < 7 || phone.length > 20) {
+      results.appendChild(
+        createTextElement("p", "tracking-message error", "اكتب رقم تليفون صحيح.")
+      );
+      phoneInput.focus();
+      return;
+    }
+
+    searchBtn.disabled = true;
+    searchBtn.textContent = "جاري البحث...";
+
+    try {
+      const response = await fetch(LOOKUP_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "apikey": SUPABASE_KEY
+        },
+        body: JSON.stringify({ name, phone })
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || "تعذر البحث عن الطلبات.");
+      }
+
+      if (!data.orders || data.orders.length === 0) {
+        results.appendChild(
+          createTextElement(
+            "p",
+            "tracking-message",
+            "ملقيناش طلبات مسجلة بالاسم ورقم التليفون دول."
+          )
+        );
+        return;
+      }
+
+      results.appendChild(
+        createTextElement(
+          "h3",
+          "tracking-results-title",
+          `طلباتك (${data.orders.length})`
+        )
+      );
+
+      data.orders.forEach((order) => {
+        results.appendChild(createOrderCard(order));
+      });
+
+    } catch (error) {
+      results.appendChild(
+        createTextElement(
+          "p",
+          "tracking-message error",
+          error.message || "حصلت مشكلة أثناء البحث. حاول تاني."
+        )
+      );
+    } finally {
+      searchBtn.disabled = false;
+      searchBtn.textContent = "ابحث عن طلباتي";
+    }
+  });
+
+})();
