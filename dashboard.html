@@ -4,7 +4,18 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SÜKARA | Dashboard</title>
+
+<!-- PWA Settings -->
+<meta name="application-name" content="Sukara Dashboard">
+<meta name="apple-mobile-web-app-title" content="Sukara Dashboard">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#244A3D">
+
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+
+<title>Sukara Dashboard</title>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 
@@ -1672,6 +1683,15 @@ async function initDashboard() {
 }
 
 initDashboard();
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js")
+      .then(() => console.log("Sukara PWA Ready"))
+      .catch(error => console.error("PWA Error:", error));
+  });
+}
+
 </script>
 </body>
 </html>
