@@ -788,9 +788,8 @@ Thank you for choosing SÜKARA ❤️`;
 // SAVE ORDER TO SUPABASE
 // ===================================
 
-async function saveOrderToSupabase() {
 
-  // التحقق من حالة الكافيه قبل تسجيل الأوردر
+async function saveOrderToSupabase() {
   const status = await refreshCafeStatus();
 
   if (!status.isOpen) {
@@ -809,16 +808,12 @@ async function saveOrderToSupabase() {
   const orderData = {
     customer_name: customerName,
     customer_phone: customerPhone,
-
     fulfillment_type:
       selectedFulfillment === "delivery" ? "delivery" : "in_place",
-
     delivery_area:
       selectedFulfillment === "delivery" ? deliveryArea : null,
-
     table_number:
       selectedFulfillment === "in-place" ? tableNumber : null,
-
     items: cart.map(item => ({
       product_id: item.productId,
       name: item.name,
@@ -830,37 +825,39 @@ async function saveOrderToSupabase() {
         ? item.price * item.quantity
         : null
     })),
-
     total: getCartTotal()
   };
 
-  const response = await fetch(`${SUPABASE_URL}/rest/v1/orders`, {
-    method: "POST",
-
-    headers: {
-      apikey: SUPABASE_KEY,
-      Authorization: `Bearer ${SUPABASE_KEY}`,
-      "Content-Type": "application/json",
-      Prefer: "return=representation"
-    },
-
-    body: JSON.stringify(orderData)
-  });
+  const response = await fetch(
+    `${SUPABASE_URL}/rest/v1/rpc/create_customer_order`,
+    {
+      method: "POST",
+      headers: {
+        apikey: SUPABASE_KEY,
+        Authorization: `Bearer ${SUPABASE_KEY}`,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        p_order: orderData
+      })
+    }
+  );
 
   if (!response.ok) {
     const errorDetails = await response.text();
-    console.error("Supabase Error:", errorDetails);
+    console.error("Supabase Order Error:", errorDetails);
     throw new Error("تعذر تسجيل الأوردر في قاعدة البيانات.");
   }
 
-  const savedOrder = await response.json();
+  const orderId = await response.json();
 
-if (!savedOrder || !savedOrder.length || !savedOrder[0].id) {
-  throw new Error("لم يتم استلام رقم الطلب من قاعدة البيانات.");
+  if (!orderId) {
+    throw new Error("لم يتم استلام رقم الطلب.");
+  }
+
+  return { id: orderId };
 }
 
-return savedOrder[0];
-}
 // ===================================
 // CUSTOMER INVOICE
 // ===================================
