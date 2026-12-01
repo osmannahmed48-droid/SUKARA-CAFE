@@ -402,7 +402,8 @@ body.dark .main-nav{background:var(--cream)}
 }
 
 .checkout-form-fields input,
-.delivery-area-field textarea {
+.delivery-area-field textarea,
+.table-number-field input {
   width: 100%;
   border: 1px solid var(--line);
   border-radius: 5px;
@@ -416,13 +417,15 @@ body.dark .main-nav{background:var(--cream)}
 }
 
 .checkout-form-fields input:focus,
-.delivery-area-field textarea:focus {
+.delivery-area-field textarea:focus,
+.table-number-field input:focus {
   border-color: var(--green);
   box-shadow: 0 0 0 3px rgba(71, 121, 102, .12);
 }
 
 .checkout-form-fields input::placeholder,
-.delivery-area-field textarea::placeholder {
+.delivery-area-field textarea::placeholder,
+.table-number-field input::placeholder {
   color: #9aa69c;
 }
 
@@ -1372,3 +1375,387 @@ textarea {
 .invoice-total{display:flex;justify-content:space-between;align-items:center;padding:14px 0;margin-top:8px;border-top:1px solid var(--line);font-weight:900}.invoice-total strong{font-size:20px;color:var(--green)}.invoice-thanks{text-align:center;color:var(--muted);font-size:13px}
 .invoice-buttons{display:flex;gap:10px;margin-top:16px}.invoice-buttons button{flex:1;padding:11px;border:0;border-radius:8px;background:var(--green);color:white;font-weight:800;cursor:pointer}.invoice-buttons button:last-child{background:var(--deep)}
 @media print{body *{visibility:hidden!important}.invoice-overlay,.invoice-overlay *{visibility:visible!important}.invoice-overlay{position:absolute;inset:0;background:white!important;backdrop-filter:none!important;opacity:1!important;visibility:visible!important;padding:0!important}.invoice-card{box-shadow:none;border:0;max-height:none;width:100%;overflow:visible}.invoice-close,.invoice-buttons{display:none!important}}
+
+/* =================================
+   SUKARA - FLAVOR SELECTION BUTTONS
+================================= */
+
+.product-flavor-options {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.product-flavor-options label {
+  color: var(--deep);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.flavor-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.flavor-option {
+  flex: 1 1 auto;
+  min-width: 75px;
+  padding: 8px 12px;
+  border: 1px solid #d7dfd5;
+  border-radius: 5px;
+  background: #f4f6ef;
+  color: var(--green);
+  font-size: 11px;
+  font-weight: 800;
+  transition: all .2s ease;
+}
+
+.flavor-option:hover {
+  border-color: var(--green);
+  background: #e8eee6;
+  transform: translateY(-2px);
+}
+
+.flavor-option.active {
+  background: var(--green);
+  border-color: var(--green);
+  color: #fff;
+  box-shadow: 0 0 12px rgba(71, 121, 102, .25);
+}
+
+/* الوضع الليلي */
+body.dark .product-flavor-options label {
+  color: #e3eee2;
+}
+
+body.dark .flavor-option {
+  background: #22342a;
+  color: #c8ddca;
+  border-color: #526c5c;
+}
+
+body.dark .flavor-option.active {
+  background: var(--green);
+  border-color: var(--green);
+  color: #fff;
+}
+
+/* الموبايل */
+@media (max-width: 700px) {
+  .flavor-buttons {
+    gap: 6px;
+  }
+
+  .flavor-option {
+    min-width: 65px;
+    padding: 8px 7px;
+    font-size: 10px;
+  }
+}
+
+
+/* رقم الترابيزة في نافذة تأكيد الطلب */
+.table-number-field input {
+  display: block;
+  margin-top: 7px;
+}
+
+/* ===================================
+   SUKARA - CUSTOMER ORDER TRACKING
+=================================== */
+
+.track-order-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 35, 27, .62);
+  backdrop-filter: blur(5px);
+  z-index: 9998;
+  opacity: 0;
+  visibility: hidden;
+  transition: .25s;
+}
+
+.track-order-modal {
+  position: fixed;
+  z-index: 9999;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -45%);
+  width: min(520px, 92%);
+  max-height: 88vh;
+  overflow-y: auto;
+  background: #fff;
+  border-radius: 22px;
+  padding: 28px;
+  box-shadow: 0 20px 70px rgba(0,0,0,.2);
+  opacity: 0;
+  visibility: hidden;
+  transition: .25s;
+}
+
+.track-order-overlay.is-open,
+.track-order-modal.is-open {
+  opacity: 1;
+  visibility: visible;
+}
+
+.track-order-modal.is-open {
+  transform: translate(-50%, -50%);
+}
+
+body.tracking-modal-open {
+  overflow: hidden;
+}
+
+.track-order-close {
+  position: absolute;
+  top: 14px;
+  left: 16px;
+  width: 35px;
+  height: 35px;
+  border: 0;
+  border-radius: 50%;
+  background: #f0f3ef;
+  color: #244a3d;
+  font-size: 24px;
+  cursor: pointer;
+}
+
+.track-order-heading {
+  text-align: center;
+  margin-bottom: 25px;
+}
+
+.track-order-heading > span {
+  color: #477966;
+  font-size: 10px;
+  letter-spacing: 3px;
+  font-weight: 800;
+}
+
+.track-order-heading h2 {
+  color: #244a3d;
+  font-size: 27px;
+  margin: 7px 0;
+}
+
+.track-order-heading p {
+  color: #828982;
+  font-size: 13px;
+  margin: 0;
+}
+
+.track-order-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.track-order-fields label {
+  color: #244a3d;
+  font-size: 13px;
+  font-weight: 700;
+  margin-top: 8px;
+}
+
+.track-order-fields input {
+  width: 100%;
+  height: 48px;
+  border: 1px solid #e4e9e3;
+  background: #fafbf9;
+  border-radius: 11px;
+  padding: 0 14px;
+  outline: none;
+  font-family: Cairo, sans-serif;
+  font-size: 14px;
+  color: #244a3d;
+  transition: .2s;
+}
+
+.track-order-fields input:focus {
+  border-color: #477966;
+  box-shadow: 0 0 0 3px rgba(71,121,102,.1);
+}
+
+.track-order-submit {
+  width: 100%;
+  height: 49px;
+  border: 0;
+  border-radius: 11px;
+  background: #244a3d;
+  color: white;
+  font-family: Cairo, sans-serif;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  margin-top: 20px;
+  transition: .2s;
+}
+
+.track-order-submit:hover {
+  background: #477966;
+}
+
+.track-order-submit:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+}
+
+.track-order-results {
+  margin-top: 22px;
+}
+
+.tracking-results-title {
+  color: #244a3d;
+  font-size: 18px;
+  margin: 0 0 14px;
+}
+
+.tracking-order-card {
+  background: #fafbf9;
+  border: 1px solid #e8ece6;
+  border-radius: 15px;
+  padding: 16px;
+  margin-bottom: 13px;
+}
+
+.tracking-order-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.tracking-order-number {
+  color: #244a3d;
+  font-size: 14px;
+}
+
+.tracking-status {
+  background: #e5f0e9;
+  color: #477966;
+  padding: 5px 11px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.tracking-date {
+  color: #828982;
+  font-size: 11px;
+  margin: 7px 0 14px;
+}
+
+.tracking-progress {
+  margin: 18px 0;
+}
+
+.tracking-progress-bar {
+  width: 100%;
+  height: 7px;
+  background: #e5eae5;
+  border-radius: 20px;
+  overflow: hidden;
+  direction: ltr;
+}
+
+.tracking-progress-fill {
+  height: 100%;
+  background: #477966;
+  border-radius: 20px;
+  transition: width .4s;
+}
+
+.tracking-steps {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 9px;
+  color: #a0a9a1;
+  font-size: 10px;
+}
+
+.tracking-steps .active {
+  color: #477966;
+  font-weight: 800;
+}
+
+.tracking-cancelled {
+  background: #fff0ee;
+  color: #b84e43;
+  padding: 10px;
+  text-align: center;
+  border-radius: 9px;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.tracking-items-title {
+  color: #244a3d;
+  font-size: 13px;
+  margin: 14px 0 8px;
+}
+
+.tracking-items {
+  border-top: 1px solid #e8ece6;
+  padding-top: 8px;
+}
+
+.tracking-item {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  color: #59665e;
+  font-size: 12px;
+  padding: 5px 0;
+}
+
+.tracking-item-name {
+  overflow-wrap: anywhere;
+}
+
+.tracking-item-quantity {
+  color: #477966;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.tracking-empty-items,
+.tracking-fulfillment {
+  color: #828982;
+  font-size: 11px;
+}
+
+.tracking-total {
+  border-top: 1px solid #e8ece6;
+  margin-top: 10px;
+  padding-top: 11px;
+  color: #244a3d;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.tracking-message {
+  text-align: center;
+  background: #f1f5f0;
+  color: #477966;
+  padding: 13px;
+  border-radius: 10px;
+  font-size: 12px;
+}
+
+.tracking-message.error {
+  background: #fff0ee;
+  color: #b84e43;
+}
+
+@media(max-width: 480px) {
+  .track-order-modal {
+    padding: 24px 17px;
+    border-radius: 18px;
+  }
+
+  .track-order-heading h2 {
+    font-size: 23px;
+  }
+}
