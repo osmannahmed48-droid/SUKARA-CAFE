@@ -1770,3 +1770,27 @@ body.tracking-modal-open {
     font-size: 23px;
   }
 }
+
+/* زر متابعة الطلب داخل قائمة الموبايل */
+.mobile-track-order {
+  display: none;
+}
+
+@media(max-width:700px) {
+  .mobile-track-order {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    padding: 11px 15px;
+    border: 0;
+    border-radius: 8px;
+    background: var(--green);
+    color: white;
+    font-family: Cairo, sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+}
