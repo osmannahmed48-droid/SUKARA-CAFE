@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
-  <script src="script.js?v=flavor-buttons-1" defer></script>
+  <script src="script.js?v=cafe-status-1" defer></script>
 </head>
 <body>
   <div class="announcement">سُــكَــــره — لحظتك الحلوة تبدأ من هنا</div>
@@ -40,7 +40,11 @@
         <b id="cartCount">0</b>
       </button>
 
-      <a class="header-order" href="#menu">اكتشف المنيو <span>↗</span></a>
+      <button class="header-order" id="openTrackOrder">
+  تابع طلبك <span>⌕</span>
+</button>
+
+<a class="header-order" href="#menu">اكتشف المنيو <span>↗</span></a>
     </div>
   </header>
 
@@ -227,6 +231,43 @@
   </aside>
 
   <div class="toast-message" id="toastMessage"></div>
+  <!-- نافذة متابعة الطلب -->
+<div class="track-order-overlay" id="trackOrderOverlay"></div>
+
+<section class="track-order-modal" id="trackOrderModal"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="trackOrderTitle"
+  aria-hidden="true">
+
+  <button type="button" class="track-order-close"
+    id="closeTrackOrder" aria-label="إغلاق">×</button>
+
+  <div class="track-order-heading">
+    <span>TRACK YOUR ORDER</span>
+    <h2 id="trackOrderTitle">تابع طلبك</h2>
+    <p>اكتب بياناتك علشان تعرف حالة طلباتك.</p>
+  </div>
+
+  <div class="track-order-fields">
+    <label for="trackCustomerName">اسم العميل</label>
+    <input type="text" id="trackCustomerName"
+      placeholder="اكتب اسمك" autocomplete="name">
+
+    <label for="trackCustomerPhone">رقم التليفون</label>
+    <input type="tel" id="trackCustomerPhone"
+      placeholder="01xxxxxxxxx" inputmode="tel"
+      autocomplete="tel">
+  </div>
+
+  <button type="button" class="track-order-submit"
+    id="searchCustomerOrders">
+    ابحث عن طلباتي
+  </button>
+
+  <div class="track-order-results" id="trackOrderResults"
+    aria-live="polite"></div>
+</section>
 <!-- نافذة بيانات تأكيد الطلب -->
 <div class="checkout-modal-overlay" id="checkoutModalOverlay"></div>
 
@@ -303,6 +344,19 @@
       rows="3"
       placeholder="اكتب المنطقة والشارع وأي تفاصيل تساعدنا نوصل لك..."
     ></textarea>
+  </div>
+
+  <div class="delivery-area-field table-number-field" id="tableNumberField" hidden>
+    <label for="tableNumber">اكتب رقم الترابيزة</label>
+    <input
+      type="text"
+      id="tableNumber"
+      placeholder="مثال: 5"
+      inputmode="numeric"
+      pattern="[0-9]+"
+      autocomplete="off"
+      aria-label="رقم الترابيزة"
+    >
   </div>
 
   
