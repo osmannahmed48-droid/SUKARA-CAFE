@@ -614,7 +614,7 @@ const closeCheckoutModalButton = document.getElementById("closeCheckoutModal");
 const deliveryOption = document.getElementById("deliveryOption");
 const inPlaceOption = document.getElementById("inPlaceOption");
 const deliveryAreaField = document.getElementById("deliveryAreaField");
-
+const tableNumberField = document.getElementById("tableNumberField");
 let selectedFulfillment = "";
 
 function openCheckoutModal() {
@@ -641,19 +641,30 @@ function selectFulfillment(method) {
   selectedFulfillment = method;
 
   const isDelivery = method === "delivery";
+  const isInPlace = method === "in-place";
 
   deliveryOption.classList.toggle("selected", isDelivery);
-  inPlaceOption.classList.toggle("selected", !isDelivery);
+  inPlaceOption.classList.toggle("selected", isInPlace);
 
   deliveryOption.setAttribute("aria-pressed", String(isDelivery));
-  inPlaceOption.setAttribute("aria-pressed", String(!isDelivery));
+  inPlaceOption.setAttribute("aria-pressed", String(isInPlace));
 
   deliveryAreaField.hidden = !isDelivery;
+  tableNumberField.hidden = !isInPlace;
 }
 
-checkoutBtn.addEventListener("click", openCheckoutModal);
-closeCheckoutModalButton.addEventListener("click", closeCheckoutModal);
-checkoutModalOverlay.addEventListener("click", closeCheckoutModal);
+// ===================================
+// CHECKOUT BUTTON EVENTS
+// ===================================
+
+checkoutBtn.addEventListener("click", () => {
+  if (cart.length === 0) {
+    showToast("السلة فارغة.");
+    return;
+  }
+
+  openCheckoutModal();
+});
 
 deliveryOption.addEventListener("click", () => {
   selectFulfillment("delivery");
@@ -662,6 +673,10 @@ deliveryOption.addEventListener("click", () => {
 inPlaceOption.addEventListener("click", () => {
   selectFulfillment("in-place");
 });
+
+closeCheckoutModalButton.addEventListener("click", closeCheckoutModal);
+
+checkoutModalOverlay.addEventListener("click", closeCheckoutModal);
 
 // ===================================
 // ORDER MESSAGE
@@ -673,6 +688,7 @@ function generateOrderMessage() {
   const customerName = document.getElementById("customerName").value.trim();
   const customerPhone = document.getElementById("customerPhone").value.trim();
   const deliveryArea = document.getElementById("deliveryArea").value.trim();
+  const tableNumber = document.getElementById("tableNumber").value.trim();
 
   if (!customerName) {
     showToast("من فضلك اكتب اسم العميل.");
@@ -691,6 +707,16 @@ function generateOrderMessage() {
 
   if (selectedFulfillment === "delivery" && !deliveryArea) {
     showToast("من فضلك اكتب عنوان التوصيل.");
+    return null;
+  }
+
+  if (selectedFulfillment === "in-place" && !tableNumber) {
+    showToast("من فضلك اكتب رقم الترابيزة.");
+    return null;
+  }
+
+  if (selectedFulfillment === "in-place" && !/^[0-9]+$/.test(tableNumber)) {
+    showToast("رقم الترابيزة لازم يكون أرقام فقط.");
     return null;
   }
 
@@ -713,6 +739,7 @@ function generateOrderMessage() {
 `;
   } else {
     message += `🏠 Order Type: In Place
+🪑 Table Number: ${tableNumber}
 
 `;
   }
@@ -762,9 +789,22 @@ Thank you for choosing SÜKARA ❤️`;
 // ===================================
 
 async function saveOrderToSupabase() {
+
+  // التحقق من حالة الكافيه قبل تسجيل الأوردر
+  const status = await refreshCafeStatus();
+
+  if (!status.isOpen) {
+    throw new Error("الكافيه مغلق حاليًا ولا يمكن استقبال الطلبات.");
+  }
+
+  if (!status.ordersEnabled) {
+    throw new Error("الطلبات متوقفة مؤقتًا بسبب ضغط الطلبات.");
+  }
+
   const customerName = document.getElementById("customerName").value.trim();
   const customerPhone = document.getElementById("customerPhone").value.trim();
   const deliveryArea = document.getElementById("deliveryArea").value.trim();
+  const tableNumber = document.getElementById("tableNumber").value.trim();
 
   const orderData = {
     customer_name: customerName,
@@ -775,6 +815,9 @@ async function saveOrderToSupabase() {
 
     delivery_area:
       selectedFulfillment === "delivery" ? deliveryArea : null,
+
+    table_number:
+      selectedFulfillment === "in-place" ? tableNumber : null,
 
     items: cart.map(item => ({
       product_id: item.productId,
@@ -798,7 +841,7 @@ async function saveOrderToSupabase() {
       apikey: SUPABASE_KEY,
       Authorization: `Bearer ${SUPABASE_KEY}`,
       "Content-Type": "application/json",
-      Prefer: "return=minimal"
+      Prefer: "return=representation"
     },
 
     body: JSON.stringify(orderData)
@@ -810,9 +853,14 @@ async function saveOrderToSupabase() {
     throw new Error("تعذر تسجيل الأوردر في قاعدة البيانات.");
   }
 
-  return true;
+  const savedOrder = await response.json();
+
+if (!savedOrder || !savedOrder.length || !savedOrder[0].id) {
+  throw new Error("لم يتم استلام رقم الطلب من قاعدة البيانات.");
 }
 
+return savedOrder[0];
+}
 // ===================================
 // CUSTOMER INVOICE
 // ===================================
@@ -956,10 +1004,10 @@ function showCustomerInvoice(orderItems, orderTotal, orderReference) {
     `<div><strong>الاسم:</strong> ${escapeInvoiceText(customerName)}</div>
      <div><strong>رقم الهاتف:</strong> ${escapeInvoiceText(customerPhone)}</div>
      <div><strong>نوع الطلب:</strong> ${fulfillmentText}</div>
-     ${
+          ${
        selectedFulfillment === "delivery"
          ? `<div><strong>العنوان:</strong> ${escapeInvoiceText(deliveryArea)}</div>`
-         : ""
+         : `<div><strong>رقم الترابيزة:</strong> ${escapeInvoiceText(tableNumber)}</div>`
      }`;
 
   overlay.querySelector("#skInvoiceItems").innerHTML = orderItems.map(item => `
@@ -1006,9 +1054,8 @@ confirmOrderFinal.addEventListener("click", async () => {
   confirmOrderFinal.textContent = "جاري تسجيل الأوردر...";
 
   try {
-    await saveOrderToSupabase();
-
-    const orderReference = `SK-${Date.now().toString().slice(-8)}`;
+    const savedOrder = await saveOrderToSupabase();
+    const orderReference = `SK-${savedOrder.id}`;
 
     closeCheckoutModal();
     showCustomerInvoice(invoiceItems, invoiceTotal, orderReference);
@@ -1089,7 +1136,154 @@ backTop.addEventListener("click", () => {
     behavior: "smooth"
   });
 });
+// ===================================
+// SUKARA CAFE STATUS
+// ===================================
 
+let cafeStatus = {
+    isOpen: true,
+    ordersEnabled: true
+};
+
+function createCafeStatusOverlay() {
+    if (document.getElementById("sukaraCafeStatusOverlay")) return;
+
+    const overlay = document.createElement("div");
+    overlay.id = "sukaraCafeStatusOverlay";
+
+    overlay.style.cssText = `
+        position:fixed;
+        inset:0;
+        z-index:999999;
+        display:none;
+        align-items:center;
+        justify-content:center;
+        background:#f8f7f2;
+        padding:20px;
+        text-align:center;
+        direction:rtl;
+        font-family:Cairo,sans-serif;
+    `;
+
+    overlay.innerHTML = `
+        <div style="
+            max-width:450px;
+            padding:35px 25px;
+            background:white;
+            border-radius:22px;
+            box-shadow:0 10px 40px rgba(0,0,0,.08);
+        ">
+            <img src="images/logo.png.jpg"
+                 style="width:90px;height:90px;object-fit:contain"
+                 onerror="this.style.display='none'">
+
+            <h2 style="color:#477966;margin:15px 0">
+                سُــكَــــره
+            </h2>
+
+            <h1 id="skCafeStatusTitle"></h1>
+
+            <p id="skCafeStatusMessage"
+               style="color:#78847c;line-height:2">
+            </p>
+
+            <button id="skCafeStatusRefresh"
+                style="
+                    background:#477966;
+                    color:white;
+                    border:0;
+                    padding:12px 25px;
+                    border-radius:10px;
+                    cursor:pointer;
+                    font-family:inherit;
+                ">
+                تحديث الصفحة
+            </button>
+        </div>
+    `;
+
+    document.body.appendChild(overlay);
+
+    document.getElementById("skCafeStatusRefresh")
+        .addEventListener("click", () => {
+            window.location.reload();
+        });
+}
+
+function renderCafeStatus() {
+    createCafeStatusOverlay();
+
+    const overlay = document.getElementById("sukaraCafeStatusOverlay");
+    const title = document.getElementById("skCafeStatusTitle");
+    const message = document.getElementById("skCafeStatusMessage");
+
+    if (!cafeStatus.isOpen) {
+        title.textContent = "نعتذر، الكافيه مغلق حاليًا";
+        message.textContent =
+            "بنستناكم قريب ونكون سعداء بزيارتكم مرة تانية.";
+    } else if (!cafeStatus.ordersEnabled) {
+        title.textContent = "الطلبات متوقفة مؤقتًا";
+        message.textContent =
+            "بسبب ضغط الطلبات، استقبال الأوردرات متوقف مؤقتًا. حاول مرة تانية بعد قليل.";
+    }
+
+    const unavailable = !cafeStatus.isOpen || !cafeStatus.ordersEnabled;
+
+    overlay.style.display = unavailable ? "flex" : "none";
+    document.body.style.overflow = unavailable ? "hidden" : "";
+}
+
+async function refreshCafeStatus() {
+    try {
+        const response = await fetch(
+            `${SUPABASE_URL}/rest/v1/cafe_settings?select=is_open,orders_enabled&id=eq.1`,
+            {
+                cache: "no-store",
+                headers: {
+                    apikey: SUPABASE_KEY,
+                    Authorization: `Bearer ${SUPABASE_KEY}`
+                }
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error("Failed to load cafe settings");
+        }
+
+        const data = await response.json();
+
+        if (!data.length) {
+            throw new Error("Cafe settings not found");
+        }
+
+        cafeStatus.isOpen = data[0].is_open;
+        cafeStatus.ordersEnabled = data[0].orders_enabled;
+
+        renderCafeStatus();
+
+    } catch (error) {
+        console.error("Cafe Status Error:", error);
+    }
+    return {
+    isOpen: cafeStatus.isOpen,
+    ordersEnabled: cafeStatus.ordersEnabled
+};
+}
+
+createCafeStatusOverlay();
+refreshCafeStatus();
+
+setInterval(() => {
+    if (!document.hidden) {
+        refreshCafeStatus();
+    }
+}, 30000);
+
+document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) {
+        refreshCafeStatus();
+    }
+});
 // ===================================
 // INITIALIZE WEBSITE
 // ===================================
