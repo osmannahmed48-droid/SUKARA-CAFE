@@ -207,7 +207,18 @@ body.dark .main-nav{background:var(--cream)}
   .brand img{width:43px;height:43px}
   .menu-toggle{display:block;border:0;background:transparent;color:var(--deep);font-size:25px}
   .header-actions{gap:7px}
-  .header-order{display:none}
+  .header-order[href="#menu"]{
+  display:none;
+}
+
+#openTrackOrder{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  padding:8px 10px;
+  font-size:10px;
+  white-space:nowrap;
+}
   .icon-btn{width:34px;height:34px}
   .cart-header-btn{padding:6px 8px;gap:5px;font-size:10px}
   .cart-icon{font-size:14px}
